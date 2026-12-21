@@ -1,0 +1,10 @@
+{
+  "name": "utm-builder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UTM link builder and checker that predicts the GA4 channel and enforces a naming convention",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

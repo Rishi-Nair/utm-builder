@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTM Builder and Checker: tracking links that land in the right GA4 channel</title>
+  <meta name="description" content="Build consistent UTM links, see which GA4 channel each one will land in, and check a whole list of campaign links for mistakes before they reach your reports.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>UTM Builder and Checker</h1>
+      <p class="tagline">Build campaign tracking links that follow one naming convention, see which Google Analytics 4 channel each link will be reported in, and catch broken links before they turn into "Unassigned" traffic.</p>
+      <nav class="tabs" role="tablist" aria-label="Tools">
+        <a role="tab" href="#build" id="tab-build">1. Build a link</a>
+        <a role="tab" href="#check" id="tab-check">2. Check a list of links</a>
+        <a role="tab" href="#rules" id="tab-rules">3. Naming rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ============ BUILD ============ -->
+    <section id="panel-build" class="panel" role="tabpanel" aria-labelledby="tab-build">
+      <div class="grid">
+        <form class="card" id="build-form" autocomplete="off">
+          <h2>Campaign details</h2>
+          <p class="sub">Values are cleaned as you type: lower case, no spaces, no symbols.</p>
+          <label>Page URL<span class="req"></span><input name="url" type="url" value="https://www.example-shop.com/spring-sale" required></label>
+          <div class="row2">
+            <label>Source<span class="req"></span> <small>where the traffic comes from</small><input name="source" list="dl-sources" value="facebook"></label>
+            <label>Medium<span class="req"></span> <small>the type of marketing</small><input name="medium" list="dl-mediums" value="paid_social"></label>
+          </div>
+          <label>Campaign<span class="req"></span> <small>e.g. spring_sale_2026</small><input name="campaign" value="Spring Sale 2026"></label>
+          <div class="row2">
+            <label>Content <small>which ad or link, for A/B tests</small><input name="content" value="carousel_v2"></label>
+            <label>Term <small>paid search keyword</small><input name="term"></label>
+          </div>
+          <datalist id="dl-sources"></datalist>
+          <datalist id="dl-mediums"></datalist>
+        </form>
+        <div class="card" aria-live="polite">
+          <h2>Your link</h2>
+          <div class="result" id="build-url"></div>
+          <div class="actions">
+            <button type="button" id="copy">Copy link</button>
+            <span id="copied" class="note"></span>
+          </div>
+          <h2 style="margin-top:20px">Where GA4 will report it</h2>
+          <p><span class="channel" id="build-channel"></span></p>
+          <div id="build-issues"></div>
+          <p class="note">GA4 sorts every visit into a "default channel group" using fixed rules on source, medium and campaign. A link that matches no rule lands in <b>Unassigned</b> and drops out of channel reports.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHECK ============ -->
+    <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <div class="card">
+        <h2>Check a list of links</h2>
+        <p class="sub">Paste one link per line, for example from a campaign spreadsheet or an export of your ads. Nothing leaves your browser.</p>
+        <textarea id="check-input" spellcheck="false" aria-label="Links to check"></textarea>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" id="check-run">Check links</button>
+          <button type="button" class="secondary" id="check-sample">Load a messy example</button>
+          <button type="button" class="secondary" id="check-csv" disabled>Download CSV</button>
+        </div>
+        <div id="check-summary"></div>
+      </div>
+      <div class="card" id="check-table-card" hidden>
+        <h2>Every link</h2>
+        <div class="scroll"><table id="check-table">
+          <thead><tr><th>Link</th><th>Source</th><th>Medium</th><th>Campaign</th><th>GA4 channel</th><th>Problems</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ============ RULES ============ -->
+    <section id="panel-rules" class="panel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="card">
+        <h2>Your team's naming rules</h2>
+        <p class="sub">The sources and mediums your team agrees to use, one per line. The builder suggests them and the checker flags anything else. Saved in this browser.</p>
+        <form id="rules-form" class="grid" autocomplete="off">
+          <label>Allowed sources<textarea name="sources"></textarea></label>
+          <label>Allowed mediums<textarea name="mediums"></textarea></label>
+          <label>Word separator
+            <select name="separator"><option value="_">underscore: spring_sale</option><option value="-">hyphen: spring-sale</option></select>
+          </label>
+          <div class="actions"><button type="button" class="secondary" id="rules-reset">Reset to defaults</button><span class="note" id="rules-saved"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Which medium to use</h2>
+        <table>
+          <thead><tr><th>Marketing</th><th>utm_medium</th><th>GA4 channel (with a matching source)</th></tr></thead>
+          <tbody>
+            <tr><td>Google or Bing ads</td><td><code>cpc</code></td><td>Paid Search</td></tr>
+            <tr><td>Paid Facebook, Instagram, LinkedIn, TikTok ads</td><td><code>paid_social</code> or <code>cpc</code></td><td>Paid Social</td></tr>
+            <tr><td>Unpaid social posts</td><td><code>social</code></td><td>Organic Social</td></tr>
+            <tr><td>Banner ads</td><td><code>display</code></td><td>Display</td></tr>
+            <tr><td>Newsletters and email flows</td><td><code>email</code></td><td>Email</td></tr>
+            <tr><td>Affiliate networks</td><td><code>affiliate</code></td><td>Affiliates</td></tr>
+            <tr><td>Partner websites</td><td><code>referral</code></td><td>Referral</td></tr>
+            <tr><td>Text messages</td><td><code>sms</code></td><td>SMS</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Watch out: <code>social_paid</code> doesn't start with "paid", so GA4 reports that spend as <b>Organic</b> Social. <code>newsletter</code> as a medium with a source like <code>mailchimp</code> matches no rule and becomes <b>Unassigned</b>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    Channel rules follow Google's <a href="https://support.google.com/analytics/answer/9756891">GA4 default channel group definitions</a>; the lists of search, social, video and shopping sites are a representative subset of Google's.
+    Code: <a href="https://github.com/Rishi-Nair/utm-builder">github.com/Rishi-Nair/utm-builder</a>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
